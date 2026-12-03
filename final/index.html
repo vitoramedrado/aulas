@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Confira sua prova</title>
+<style>
+:root {
+  --fundo: #f4f2ed; --cartao: #ffffff; --tinta: #1d2126; --suave: #5a636e; --linha: #dcd7cc;
+  --marca: #2c5a86; --marca-texto: #ffffff;
+  --certo: #1d7438; --certo-fundo: #e2f2e7; --errado: #b0261d; --errado-fundo: #fbe6e3;
+  --duvida: #8f5200; --duvida-fundo: #fcefd9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fundo: #14171b; --cartao: #1d2127; --tinta: #e9e7e2; --suave: #a4abb4; --linha: #353b43;
+    --marca: #86b4e2; --marca-texto: #0f141a;
+    --certo: #74d391; --certo-fundo: #173222; --errado: #f2928a; --errado-fundo: #3a1c1a;
+    --duvida: #f2b863; --duvida-fundo: #3a2b13;
+  }
+}
+:root[data-theme="dark"] {
+  --fundo: #14171b; --cartao: #1d2127; --tinta: #e9e7e2; --suave: #a4abb4; --linha: #353b43;
+  --marca: #86b4e2; --marca-texto: #0f141a;
+  --certo: #74d391; --certo-fundo: #173222; --errado: #f2928a; --errado-fundo: #3a1c1a;
+  --duvida: #f2b863; --duvida-fundo: #3a2b13;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fundo); color: var(--tinta);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 48px; }
+h1 { font-size: 1.65rem; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 1.05rem; margin: 0 0 10px; }
+.sub { color: var(--suave); margin: 0 0 22px; }
+.cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 18px; margin: 0 0 16px; }
+ol.passos { margin: 0; padding-left: 1.25em; }
+ol.passos li { margin: 6px 0; }
+.botao { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 12px 18px;
+  border-radius: 12px; background: var(--marca); color: var(--marca-texto); font: inherit; font-weight: 650;
+  border: 0; cursor: pointer; width: 100%; text-align: center; }
+.botao:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--marca); outline-offset: 2px; }
+.botao.secundario { background: transparent; color: var(--marca); border: 1.5px solid var(--marca); }
+.escondido { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.aviso { padding: 12px 14px; border-radius: 10px; margin: 14px 0 0; }
+.aviso.erro { background: var(--errado-fundo); color: var(--errado); }
+.aviso.info { background: var(--duvida-fundo); color: var(--duvida); }
+.resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 6px; }
+.num { font-size: 1.75rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.rot { color: var(--suave); font-size: .85rem; }
+.nota-versao { color: var(--suave); font-size: .9rem; margin: 8px 0 0; }
+.folha { margin: 14px 0 4px; }
+.folha canvas { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--linha); background: #fff; }
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .82rem; color: var(--suave); margin: 8px 0 14px; }
+.legenda span::before { content: ""; display: inline-block; width: 13px; height: 10px; border-radius: 3px;
+  margin-right: 6px; vertical-align: -1px; border: 2.5px solid var(--c); }
+.legenda .tracejado::before { border-style: dashed; border-width: 2px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+th { font-size: .78rem; color: var(--suave); font-weight: 600; }
+td.q { white-space: nowrap; font-weight: 600; }
+td .tema { display: block; color: var(--suave); font-size: .78rem; font-weight: 400; white-space: normal; }
+td.letra { font-weight: 650; }
+.res-certo { color: var(--certo); font-weight: 650; }
+.res-errado { color: var(--errado); font-weight: 650; }
+.res-duvida { color: var(--duvida); font-weight: 650; }
+.res-neutro { color: var(--suave); }
+details summary { cursor: pointer; font-weight: 650; }
+.linha-manual { display: flex; gap: 8px; margin: 10px 0; }
+.linha-manual input { flex: 1; min-width: 0; min-height: 48px; border-radius: 10px; border: 1px solid var(--linha);
+  background: var(--fundo); color: var(--tinta); font: inherit; padding: 8px 12px; }
+.linha-manual .botao { width: auto; flex: 0 0 auto; }
+.gab { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+.gab div { border: 1px solid var(--linha); border-radius: 8px; padding: 6px 4px; text-align: center; font-variant-numeric: tabular-nums; }
+.gab b { font-size: 1.1rem; }
+footer { color: var(--suave); font-size: .85rem; margin-top: 22px; }
+[hidden] { display: none !important; }
+@media (max-width: 420px) { .num { font-size: 1.4rem; } th, td { padding: 7px 4px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Confira sua prova</h1>
+  <p class="sub" id="sub"></p>
+  <p class="aviso info" id="ensaio" hidden></p>
+
+  <section class="cartao" aria-labelledby="t-como">
+    <h2 id="t-como">Como conferir</h2>
+    <ol class="passos">
+      <li>Ponha a folha de respostas (a 1ª página da prova) sobre a mesa, com boa luz.</li>
+      <li>Fotografe de cima, com a folha inteira na foto: os quatro quadradinhos pretos dos cantos do quadro precisam aparecer.</li>
+      <li>Escolha a foto no botão abaixo. A leitura é feita aqui, no seu aparelho: a foto não é enviada a lugar nenhum.</li>
+    </ol>
+    <p style="margin:16px 0 0">
+      <label class="botao" for="foto" id="rotulo-foto">Fotografar ou escolher a foto</label>
+      <input class="escondido" type="file" id="foto" accept="image/*">
+    </p>
+    <div id="estado" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="cartao" id="resultado" hidden aria-labelledby="t-res">
+    <h2 id="t-res" class="escondido">Resultado</h2>
+    <div class="resumo">
+      <div><div class="num" id="r-versao"></div><div class="rot">Versão da folha</div></div>
+      <div><div class="num" id="r-acertos"></div><div class="rot">Acertos</div></div>
+      <div><div class="num" id="r-nota"></div><div class="rot">Nota pela foto</div></div>
+    </div>
+    <p class="nota-versao" id="r-confira"></p>
+    <div id="r-avisos"></div>
+    <div class="folha"><canvas id="folha" role="img" aria-label="Quadro de respostas lido na foto, com as marcas conferidas"></canvas></div>
+    <div class="legenda">
+      <span style="--c:#1d7438">sua marca, certa</span>
+      <span style="--c:#c62828">sua marca, errada</span>
+      <span class="tracejado" style="--c:#1d7438">resposta certa</span>
+      <span style="--c:#e08a00">confira na folha</span>
+    </div>
+    <table>
+      <thead><tr><th>Questão</th><th>Você marcou</th><th>Gabarito</th><th>Resultado</th></tr></thead>
+      <tbody id="r-tabela"></tbody>
+    </table>
+    <p style="margin:16px 0 0"><button class="botao secundario" type="button" id="outra">Ler outra foto</button></p>
+  </section>
+
+  <section class="cartao">
+    <details>
+      <summary>Não deu certo pela foto? Veja o gabarito da sua versão</summary>
+      <p style="margin:10px 0 0">Digite o número da versão, que está no quadro de respostas, abaixo do QR.</p>
+      <form class="linha-manual" id="form-manual">
+        <label class="escondido" for="v-manual">Número da versão</label>
+        <input id="v-manual" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Ex.: 7" autocomplete="off">
+        <button class="botao" type="submit">Ver gabarito</button>
+      </form>
+      <div id="gab-manual" aria-live="polite"></div>
+    </details>
+  </section>
+
+  <footer>
+    <p>A nota que vale é a lançada no Lyceum. Esta página só mostra a leitura da sua folha; questões com mais de uma marca ou sem leitura segura não entram na nota pela foto. Se encontrar diferença, procure o professor levando a folha.</p>
+    <p id="rodape"></p>
+  </footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
+<script>/* Leitor da folha de respostas do Sistema de Provas, para a página "Confira sua prova".
+ *
+ * Usa a mesma régua do corretor em Python (sp/corrigir.py): quatro marcadores ArUco
+ * (DICT_4X4_250, ids 0 a 3) nos cantos do quadro, a faixa de 8 bits + paridade com a
+ * versão e as bolhas lidas pela fração de tinta no miolo, com os mesmos limiares.
+ * Roda no navegador (e no Node, para os ensaios). Nada sai do aparelho.
+ *
+ *   LeitorProva.ler({data, width, height}, layout, opcoes) -> resultado
+ *     data: RGBA (Uint8ClampedArray), ou RGB com opcoes.canais = 3
+ *     opcoes.qr: {cantos: [4 pontos na ordem do próprio QR], modulos: n}, opcional (jsQR)
+ */
+(function (raiz, fabrica) {
+  var api = fabrica();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else raiz.LeitorProva = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var LIMIAR_TINTA = 0.30;   // pixel escuro: 30% mais escuro que o papel em volta
+  var VAZIA_MAX = 0.12;      // até aqui a bolha é vazia
+  var MARCADA_MIN = 0.28;    // daqui para cima, marcada; entre os dois, duvidosa
+  var UNICA_MIN = 0.22;      // marca média aceita quando é a única da questão...
+  var LIMPA_MAX = 0.04;      // ...e as outras estão limpas
+  var INTERIOR = 0.62;       // parte da bolha que é medida (longe do contorno)
+  var PPMM = 8;              // px por mm na folha endireitada
+  var LETRAS = "abcdefgh";
+  // bits internos (4 x 4, branco = 1, linha a linha) dos marcadores 0 a 3 do DICT_4X4_250
+  var CODIGOS = ["1011010100110010", "0000111110011010", "0011001100101101", "1001100101000110"];
+
+  // ------------------------------------------------------------------ contas
+
+  function resolver(A, b) {                 // eliminação de Gauss com pivô parcial
+    var n = b.length, i, j, k;
+    for (i = 0; i < n; i++) {
+      var p = i;
+      for (k = i + 1; k < n; k++) if (Math.abs(A[k][i]) > Math.abs(A[p][i])) p = k;
+      if (Math.abs(A[p][i]) < 1e-12) return null;
+      var t = A[i]; A[i] = A[p]; A[p] = t;
+      var tb = b[i]; b[i] = b[p]; b[p] = tb;
+      for (k = i + 1; k < n; k++) {
+        var f = A[k][i] / A[i][i];
+        if (f === 0) continue;
+        for (j = i; j < n; j++) A[k][j] -= f * A[i][j];
+        b[k] -= f * b[i];
+      }
+    }
+    var x = new Array(n);
+    for (i = n - 1; i >= 0; i--) {
+      var s = b[i];
+      for (j = i + 1; j < n; j++) s -= A[i][j] * x[j];
+      x[i] = s / A[i][i];
+    }
+    return x;
+  }
+
+  function mult3(A, B) {
+    var C = new Array(9);
+    for (var r = 0; r < 3; r++) {
+      for (var c = 0; c < 3; c++) {
+        C[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c];
+      }
+    }
+    return C;
+  }
+
+  function inv3(m) {
+    var a = m[0], b = m[1], c = m[2], d = m[3], e = m[4], f = m[5], g = m[6], h = m[7], i = m[8];
+    var A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
+    var det = a * A + b * B + c * C;
+    if (Math.abs(det) < 1e-15) return null;
+    return [A / det, -(b * i - c * h) / det, (b * f - c * e) / det,
+            B / det, (a * i - c * g) / det, -(a * f - c * d) / det,
+            C / det, -(a * h - b * g) / det, (a * e - b * d) / det];
+  }
+
+  function aplicar(H, x, y) {
+    var w = H[6] * x + H[7] * y + H[8];
+    return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w];
+  }
+
+  function normalizador(pts) {             // Hartley: centro na origem, distância média raiz de 2
+    var n = pts.length, cx = 0, cy = 0, d = 0, i;
+    for (i = 0; i < n; i++) { cx += pts[i][0]; cy += pts[i][1]; }
+    cx /= n; cy /= n;
+    for (i = 0; i < n; i++) d += Math.hypot(pts[i][0] - cx, pts[i][1] - cy);
+    d /= n;
+    var s = d > 0 ? Math.SQRT2 / d : 1;
+    return [s, 0, -s * cx, 0, s, -s * cy, 0, 0, 1];
+  }
+
+  /** Homografia por mínimos quadrados (h33 = 1) entre pontos normalizados: src -> dst. */
+  function homografia(src, dst) {
+    var n = src.length, i, r, c;
+    if (n < 4) return null;
+    var Ts = normalizador(src), Td = normalizador(dst);
+    var M = [], v = [];
+    for (r = 0; r < 8; r++) { M.push([0, 0, 0, 0, 0, 0, 0, 0]); v.push(0); }
+    for (i = 0; i < n; i++) {
+      var p = aplicar(Ts, src[i][0], src[i][1]), q = aplicar(Td, dst[i][0], dst[i][1]);
+      var x = p[0], y = p[1], u = q[0], w = q[1];
+      var l1 = [x, y, 1, 0, 0, 0, -u * x, -u * y], l2 = [0, 0, 0, x, y, 1, -w * x, -w * y];
+      for (r = 0; r < 8; r++) {
+        v[r] += l1[r] * u + l2[r] * w;
+        for (c = 0; c < 8; c++) M[r][c] += l1[r] * l1[c] + l2[r] * l2[c];
+      }
+    }
+    var h = resolver(M, v);
+    if (!h) return null;
+    var Tdi = inv3(Td);
+    if (!Tdi) return null;
+    var H = mult3(Tdi, mult3([h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1], Ts));
+    var s = H[8];
+    if (Math.abs(s) < 1e-15) return null;
+    for (i = 0; i < 9; i++) H[i] /= s;
+    return H;
+  }
+
+  function amostra(g, w, h, x, y) {         // bilinear, cinza de 1 canal
+    if (x < 0) x = 0; else if (x > w - 1.001) x = w - 1.001;
+    if (y < 0) y = 0; else if (y > h - 1.001) y = h - 1.001;
+    var x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * w + x0;
+    return (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + w] * (1 - fx) + g[i + w + 1] * fx) * fy;
+  }
+
+  // ------------------------------------------------------------------ marcadores
+
+  function integral(g, w, h) {
+    var W1 = w + 1, I = new Float64Array(W1 * (h + 1));
+    for (var y = 0; y < h; y++) {
+      var soma = 0, lin = y * w, o = (y + 1) * W1, oa = y * W1;
+      for (var x = 0; x < w; x++) {
+        soma += g[lin + x];
+        I[o + x + 1] = I[oa + x + 1] + soma;
+      }
+    }
+    return I;
+  }
+
+  /** Escuro = 1 quando o pixel está C abaixo da média da janela (2r+1) x (2r+1). */
+  function binarizar(g, w, h, I, r, C) {
+    var b = new Uint8Array(w * h), W1 = w + 1;
+    for (var y = 0; y < h; y++) {
+      var y0 = y - r < 0 ? 0 : y - r, y1 = y + r + 1 > h ? h : y + r + 1;
+      for (var x = 0; x < w; x++) {
+        var x0 = x - r < 0 ? 0 : x - r, x1 = x + r + 1 > w ? w : x + r + 1;
+        var s = I[y1 * W1 + x1] - I[y0 * W1 + x1] - I[y1 * W1 + x0] + I[y0 * W1 + x0];
+        var n = (y1 - y0) * (x1 - x0);
+        if (g[y * w + x] * n < s - C * n) b[y * w + x] = 1;
+      }
+    }
+    return b;
+  }
+
+  /** Quadrilátero pelos pontos mais afastados do contorno; cantos em ordem horária. */
+  function quadrilatero(px, py) {
+    var n = px.length, i, cx = 0, cy = 0, d, best;
+    if (n < 16) return null;
+    for (i = 0; i < n; i++) { cx += px[i]; cy += py[i]; }
+    cx /= n; cy /= n;
+    var a = 0; best = -1;
+    for (i = 0; i < n; i++) {
+      d = (px[i] - cx) * (px[i] - cx) + (py[i] - cy) * (py[i] - cy);
+      if (d > best) { best = d; a = i; }
+    }
+    var c = 0; best = -1;
+    for (i = 0; i < n; i++) {
+      d = (px[i] - px[a]) * (px[i] - px[a]) + (py[i] - py[a]) * (py[i] - py[a]);
+      if (d > best) { best = d; c = i; }
+    }
+    var bI = -1, dI = -1, bMax = 0, dMin = 0, ux = px[c] - px[a], uy = py[c] - py[a];
+    for (i = 0; i < n; i++) {
+      var cr = ux * (py[i] - py[a]) - uy * (px[i] - px[a]);
+      if (cr > bMax) { bMax = cr; bI = i; }
+      if (cr < dMin) { dMin = cr; dI = i; }
+    }
+    if (bI < 0 || dI < 0) return null;
+    var pts = [[px[a], py[a]], [px[bI], py[bI]], [px[c], py[c]], [px[dI], py[dI]]];
+    var mx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4;
+    var my = (pts[0][1] + pts[1][1] + pts[2][1] + pts[3][1]) / 4;
+    pts.sort(function (p, q) {
+      return Math.atan2(p[1] - my, p[0] - mx) - Math.atan2(q[1] - my, q[0] - mx);
+    });
+    // o contorno passa pelo centro dos pixels da borda; o canto de verdade fica meio pixel além
+    for (i = 0; i < 4; i++) {
+      pts[i][0] += pts[i][0] > mx ? 0.5 : -0.5;
+      pts[i][1] += pts[i][1] > my ? 0.5 : -0.5;
+    }
+    var lados = [], area = 0, sinal = 0;
+    for (i = 0; i < 4; i++) {
+      var p0 = pts[i], p1 = pts[(i + 1) % 4], p2 = pts[(i + 2) % 4];
+      lados.push(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]));
+      area += p0[0] * p1[1] - p1[0] * p0[1];
+      var z = (p1[0] - p0[0]) * (p2[1] - p1[1]) - (p1[1] - p0[1]) * (p2[0] - p1[0]);
+      if (z === 0) return null;
+      if (!sinal) sinal = z > 0 ? 1 : -1;
+      else if ((z > 0 ? 1 : -1) !== sinal) return null;
+    }
+    var mn = Math.min(lados[0], lados[1], lados[2], lados[3]);
+    var mxl = Math.max(lados[0], lados[1], lados[2], lados[3]);
+    if (mn < 12 || mxl > 4 * mn) return null;
+    return { cantos: pts, area: Math.abs(area) / 2, lado: (lados[0] + lados[1] + lados[2] + lados[3]) / 4 };
+  }
+
+  /** Componentes escuras (4-conexas) com cara de quadrado. */
+  function candidatos(b, w, h) {
+    var N = w * h, rot = new Int32Array(N), pai = new Int32Array((N >> 1) + 2), n = 1, i, x, y, r;
+    function raizDe(a) {
+      while (pai[a] !== a) { pai[a] = pai[pai[a]]; a = pai[a]; }
+      return a;
+    }
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        i = y * w + x;
+        if (!b[i]) continue;
+        var e = x > 0 ? rot[i - 1] : 0, c = y > 0 ? rot[i - w] : 0;
+        if (e && c) {
+          if (e === c) { rot[i] = e; continue; }
+          var re = raizDe(e), rc = raizDe(c);
+          if (re < rc) { pai[rc] = re; rot[i] = re; } else { pai[re] = rc; rot[i] = rc; }
+        } else if (e) rot[i] = e;
+        else if (c) rot[i] = c;
+        else {
+          if (n >= pai.length) return [];
+          pai[n] = n; rot[i] = n; n++;
+        }
+      }
+    }
+    var cnt = new Int32Array(n), x0 = new Int32Array(n).fill(w), x1 = new Int32Array(n).fill(-1);
+    var y0 = new Int32Array(n).fill(h), y1 = new Int32Array(n).fill(-1);
+    for (i = 0; i < N; i++) {
+      if (!rot[i]) continue;
+      r = raizDe(rot[i]);
+      rot[i] = r;
+      cnt[r]++;
+      x = i % w; y = (i / w) | 0;
+      if (x < x0[r]) x0[r] = x;
+      if (x > x1[r]) x1[r] = x;
+      if (y < y0[r]) y0[r] = y;
+      if (y > y1[r]) y1[r] = y;
+    }
+    var lim = Math.min(w, h) * 0.5, saida = [];
+    for (r = 1; r < n; r++) {
+      if (!cnt[r]) continue;
+      var bw = x1[r] - x0[r] + 1, bh = y1[r] - y0[r] + 1;
+      if (bw < 14 || bh < 14 || bw > lim || bh > lim) continue;
+      if (x0[r] <= 2 || y0[r] <= 2 || x1[r] >= w - 3 || y1[r] >= h - 3) continue;   // cortado pela borda
+      if (Math.max(bw, bh) > 3 * Math.min(bw, bh)) continue;
+      if (cnt[r] < 0.15 * bw * bh || cnt[r] < 80) continue;
+      var px = [], py = [];
+      for (y = y0[r]; y <= y1[r]; y++) {
+        for (x = x0[r]; x <= x1[r]; x++) {
+          i = y * w + x;
+          if (rot[i] !== r) continue;
+          if (x === 0 || y === 0 || x === w - 1 || y === h - 1 || rot[i - 1] !== r || rot[i + 1] !== r ||
+              rot[i - w] !== r || rot[i + w] !== r) { px.push(x); py.push(y); }
+        }
+      }
+      var q = quadrilatero(px, py);
+      if (q && cnt[r] >= 0.3 * q.area && cnt[r] <= 1.1 * q.area) { q.cnt = cnt[r]; saida.push(q); }
+    }
+    return saida;
+  }
+
+  function otsu(vals) {
+    var s = vals.slice().sort(function (a, b) { return a - b; }), n = s.length, total = 0, acc = 0, i;
+    for (i = 0; i < n; i++) total += s[i];
+    var melhor = -1, lim = (s[0] + s[n - 1]) / 2;
+    for (i = 0; i < n - 1; i++) {
+      acc += s[i];
+      var w0 = i + 1, w1 = n - w0, m0 = acc / w0, m1 = (total - acc) / w1;
+      var v = w0 * w1 * (m0 - m1) * (m0 - m1);
+      if (v > melhor) { melhor = v; lim = (s[i] + s[i + 1]) / 2; }
+    }
+    return lim;
+  }
+
+  function girarAntiHorario(s) {
+    var r = "";
+    for (var lin = 0; lin < 4; lin++) for (var col = 0; col < 4; col++) r += s[col * 4 + (3 - lin)];
+    return r;
+  }
+
+  /** Lê a grade 6 x 6 do candidato; devolve {id, cantos} com os cantos na ordem do marcador. */
+  function decodificar(g, w, h, q) {
+    var H = homografia([[0, 0], [6, 0], [6, 6], [0, 6]], q.cantos);
+    if (!H) return null;
+    var vals = new Array(36), u, v, k;
+    for (v = 0; v < 6; v++) {
+      for (u = 0; u < 6; u++) {
+        var s = 0;
+        for (var dv = -1; dv <= 1; dv++) {
+          for (var du = -1; du <= 1; du++) {
+            var p = aplicar(H, u + 0.5 + du * 0.22, v + 0.5 + dv * 0.22);
+            s += amostra(g, w, h, p[0], p[1]);
+          }
+        }
+        vals[v * 6 + u] = s / 9;
+      }
+    }
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    if (mx - mn < 30) return null;
+    var lim = otsu(vals), erros = 0, bits = "";
+    for (v = 0; v < 6; v++) {
+      for (u = 0; u < 6; u++) {
+        var claro = vals[v * 6 + u] > lim;
+        if (v === 0 || v === 5 || u === 0 || u === 5) { if (claro) erros++; }
+        else bits += claro ? "1" : "0";
+      }
+    }
+    if (erros > 1) return null;
+    var giro = bits;
+    for (k = 0; k < 4; k++) {
+      var id = CODIGOS.indexOf(giro);
+      if (id >= 0) {
+        var c = q.cantos;
+        return { id: id, cantos: [c[k % 4], c[(k + 1) % 4], c[(k + 2) % 4], c[(k + 3) % 4]] };
+      }
+      giro = girarAntiHorario(giro);
+    }
+    return null;
+  }
+
+  function detectarMarcadores(g, w, h) {
+    var I = integral(g, w, h), lado = Math.max(w, h), grupos = {}, todos = [];
+    var raios = [Math.max(7, Math.round(lado / 70)), Math.max(12, Math.round(lado / 28))];
+    for (var t = 0; t < raios.length; t++) {
+      var cs = candidatos(binarizar(g, w, h, I, raios[t], 7), w, h);
+      for (var i = 0; i < cs.length; i++) {
+        var q = cs[i], dec = decodificar(g, w, h, q);
+        if (!dec) continue;
+        var cx = 0, cy = 0, j;
+        for (j = 0; j < 4; j++) { cx += q.cantos[j][0] / 4; cy += q.cantos[j][1] / 4; }
+        var repetido = false;
+        for (j = 0; j < todos.length; j++) {
+          if (todos[j].id === dec.id && Math.hypot(todos[j].cx - cx, todos[j].cy - cy) < 0.5 * q.lado) {
+            repetido = true; break;
+          }
+        }
+        if (repetido) continue;
+        var m = { id: dec.id, cantos: dec.cantos, cx: cx, cy: cy, lado: q.lado };
+        todos.push(m);
+        (grupos[dec.id] = grupos[dec.id] || []).push(m);
+      }
+      var ids = Object.keys(grupos);
+      if (ids.length === 4 && ids.every(function (k) { return grupos[k].length === 1; })) break;
+    }
+    return grupos;
+  }
+
+  // ------------------------------------------------------------------ régua da folha
+
+  function pontosDe(combo, lay, extra) {
+    var L = lay.aruco.lado, src = [], dst = [];
+    combo.forEach(function (m) {
+      var o = lay.aruco.cantos[String(m.id)];
+      src.push([o[0], o[1]], [o[0] + L, o[1]], [o[0] + L, o[1] + L], [o[0], o[1] + L]);
+      dst.push(m.cantos[0], m.cantos[1], m.cantos[2], m.cantos[3]);
+    });
+    if (extra) { src = src.concat(extra.src); dst = dst.concat(extra.dst); }
+    return [src, dst];
+  }
+
+  function erroMm(H, src, dst) {
+    var a = aplicar(H, 100, 100), b = aplicar(H, 110, 100);
+    var esc = Math.hypot(b[0] - a[0], b[1] - a[1]) / 10, s = 0;
+    for (var i = 0; i < src.length; i++) {
+      var p = aplicar(H, src[i][0], src[i][1]);
+      s += Math.hypot(p[0] - dst[i][0], p[1] - dst[i][1]);
+    }
+    return s / src.length / Math.max(esc, 1e-6);
+  }
+
+  function combinacoes(itens, k) {
+    var saida = [];
+    (function rec(ini, atual) {
+      if (atual.length === k) { saida.push(atual.slice()); return; }
+      for (var i = ini; i < itens.length; i++) { atual.push(itens[i]); rec(i + 1, atual); atual.pop(); }
+    })(0, []);
+    return saida;
+  }
+
+  function produto(listas) {
+    return listas.reduce(function (acc, l) {
+      var novo = [];
+      acc.forEach(function (a) { l.forEach(function (x) { novo.push(a.concat([x])); }); });
+      return novo;
+    }, [[]]);
+  }
+
+  /** Um candidato por canto, de modo que os quadrados formem a mesma folha (menor erro). */
+  function escolher(grupos, lay, extra) {
+    var ids = Object.keys(grupos).map(Number).sort(), melhor = null, minimo = extra ? 2 : 3;
+    for (var tam = ids.length; tam >= minimo; tam--) {
+      combinacoes(ids, tam).forEach(function (conj) {
+        produto(conj.map(function (i) { return grupos[i].slice(0, 3); })).forEach(function (combo) {
+          var pd = pontosDe(combo, lay, extra), H = homografia(pd[0], pd[1]);
+          if (!H) return;
+          var e = erroMm(H, pd[0], pd[1]), pen = e + 0.5 * (4 - tam);
+          if (!melhor || pen < melhor.pen) {
+            melhor = { H: H, erro_mm: e, pen: pen, combo: combo, ids: combo.map(function (m) { return m.id; }) };
+          }
+        });
+      });
+      if (tam === ids.length && melhor && melhor.erro_mm < 0.6) break;
+    }
+    if (melhor && melhor.combo.length === 4) {
+      // um quadrado errado (cortado, de outra folha) some na média: confere cada um contra os outros
+      var pior = -1, piorErro = 0;
+      melhor.combo.forEach(function (m, k) {
+        var outros = melhor.combo.filter(function (_, j) { return j !== k; });
+        var pd = pontosDe(outros, lay, extra), H3 = homografia(pd[0], pd[1]);
+        if (!H3) return;
+        var so = pontosDe([m], lay, null), e = erroMm(H3, so[0], so[1]);
+        if (e > piorErro) { piorErro = e; pior = k; }
+      });
+      if (pior >= 0 && piorErro > 1.2) {
+        var resto = melhor.combo.filter(function (_, j) { return j !== pior; });
+        var pd3 = pontosDe(resto, lay, extra), H = homografia(pd3[0], pd3[1]);
+        if (H) {
+          melhor = { H: H, erro_mm: erroMm(H, pd3[0], pd3[1]), pen: 0, combo: resto,
+                     ids: resto.map(function (m) { return m.id; }), descartado: melhor.combo[pior].id };
+        }
+      }
+    }
+    return melhor;
+  }
+
+  function cantosQR(lay, qr) {
+    var n = qr.modulos, b = lay.qr_borda != null ? lay.qr_borda : 4;
+    var qx = lay.qr[0], qy = lay.qr[1], ql = lay.qr[2], m = b * ql / (n + 2 * b);
+    return {
+      src: [[qx + m, qy + m], [qx + ql - m, qy + m], [qx + ql - m, qy + ql - m], [qx + m, qy + ql - m]],
+      dst: qr.cantos
+    };
+  }
+
+  // ------------------------------------------------------------------ tinta e bolhas
+
+  function maxFiltro(a, w, h, r) {
+    var t = new Float32Array(w * h), o = new Float32Array(w * h), x, y, k, m;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        m = 0;
+        for (k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) if (a[y * w + k] > m) m = a[y * w + k];
+        t[y * w + x] = m;
+      }
+    }
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        m = 0;
+        for (k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) if (t[k * w + x] > m) m = t[k * w + x];
+        o[y * w + x] = m;
+      }
+    }
+    return o;
+  }
+
+  function caixa(a, w, h, r) {
+    var t = new Float32Array(w * h), o = new Float32Array(w * h), x, y, k, s, n;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        s = 0; n = 0;
+        for (k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) { s += a[y * w + k]; n++; }
+        t[y * w + x] = s / n;
+      }
+    }
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        s = 0; n = 0;
+        for (k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) { s += t[k * w + x]; n++; }
+        o[y * w + x] = s / n;
+      }
+    }
+    return o;
+  }
+
+  /** 1 - escuro/papel em volta: tinta e sombra suave se separam (papel = maior valor por perto). */
+  function mapaTinta(mn, w, h) {
+    var f = PPMM, sw = Math.ceil(w / f), sh = Math.ceil(h / f), peq = new Float32Array(sw * sh);
+    var cnt = new Float32Array(sw * sh), x, y, i;
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        i = ((y / f) | 0) * sw + ((x / f) | 0);
+        peq[i] += mn[y * w + x];
+        cnt[i]++;
+      }
+    }
+    for (i = 0; i < peq.length; i++) peq[i] /= cnt[i];
+    var fundo = maxFiltro(peq, sw, sh, 6);
+    fundo = caixa(caixa(caixa(fundo, sw, sh, 2), sw, sh, 1), sw, sh, 1);
+    var t = new Float32Array(w * h);
+    for (y = 0; y < h; y++) {
+      var sy = (y + 0.5) / f - 0.5;
+      sy = sy < 0 ? 0 : (sy > sh - 1 ? sh - 1 : sy);
+      var ya = sy | 0, yb = Math.min(ya + 1, sh - 1), fy = sy - ya;
+      for (x = 0; x < w; x++) {
+        var sx = (x + 0.5) / f - 0.5;
+        sx = sx < 0 ? 0 : (sx > sw - 1 ? sw - 1 : sx);
+        var xa = sx | 0, xb = Math.min(xa + 1, sw - 1), fx = sx - xa;
+        var bg = (fundo[ya * sw + xa] * (1 - fx) + fundo[ya * sw + xb] * fx) * (1 - fy) +
+                 (fundo[yb * sw + xa] * (1 - fx) + fundo[yb * sw + xb] * fx) * fy;
+        var v = 1 - mn[y * w + x] / (bg > 1 ? bg : 1);
+        t[y * w + x] = v < 0 ? 0 : (v > 1 ? 1 : v);
+      }
+    }
+    return t;
+  }
+
+  function fracao(t, w, h, cx, cy, rx, ry) {
+    var x0 = Math.max(0, Math.floor(cx - rx) - 1), x1 = Math.min(w, Math.floor(cx + rx) + 2);
+    var y0 = Math.max(0, Math.floor(cy - ry) - 1), y1 = Math.min(h, Math.floor(cy + ry) + 2);
+    var n = 0, esc = 0;
+    for (var y = y0; y < y1; y++) {
+      for (var x = x0; x < x1; x++) {
+        var dx = (x - cx) / rx, dy = (y - cy) / ry;
+        if (dx * dx + dy * dy <= 1) { n++; if (t[y * w + x] > LIMIAR_TINTA) esc++; }
+      }
+    }
+    return n ? esc / n : 0;
+  }
+
+  /** Mesma decisão do corretor: [índice ou null, situação ok | branco | multipla | duvidosa]. */
+  function decidir(l) {
+    var marcadas = [], fracas = [], i;
+    for (i = 0; i < l.length; i++) {
+      if (l[i] >= MARCADA_MIN) marcadas.push(i);
+      else if (l[i] > VAZIA_MAX) fracas.push(i);
+    }
+    if (marcadas.length === 1 && !fracas.length) return [marcadas[0], "ok"];
+    if (!marcadas.length && !fracas.length) return [null, "branco"];
+    if (marcadas.length >= 2) return [null, "multipla"];
+    if (!marcadas.length && fracas.length === 1) {
+      var k = fracas[0], resto = 0;
+      for (i = 0; i < l.length; i++) if (i !== k && l[i] > resto) resto = l[i];
+      if (l[k] >= UNICA_MIN && resto <= LIMPA_MAX) return [k, "ok"];
+    }
+    var m = 0;
+    for (i = 1; i < l.length; i++) if (l[i] > l[m]) m = i;
+    return [m, "duvidosa"];
+  }
+
+  function versaoDosBits(bits) {
+    var n = bits.length - 1, soma = 0, v = 0;
+    for (var i = 0; i < n; i++) { soma += bits[i]; v = (v << 1) | bits[i]; }
+    if (soma % 2 !== bits[n]) return null;
+    return v || null;
+  }
+
+  // ------------------------------------------------------------------ acerto pelas linhas do quadro
+
+  /** Onde está de fato (desvio em mm) uma linha do quadro perto de onde a régua diz que ela está. */
+  function desvioLinha(t, rw, rh, R, vertical, linha, aoLongo) {
+    var J = 2.5, E = 0.5, n = Math.round(2 * J * PPMM) + 1, p = new Float32Array(n), k;
+    for (k = 0; k < n; k++) {
+      var d = -J + k / PPMM, s = 0, c = 0;
+      for (var e = -E; e <= E + 1e-9; e += 1 / PPMM) {
+        var xm = vertical ? linha + d : aoLongo + e, ym = vertical ? aoLongo + e : linha + d;
+        var xi = Math.round((xm - R[0]) * PPMM), yi = Math.round((ym - R[1]) * PPMM);
+        if (xi < 0 || yi < 0 || xi >= rw || yi >= rh) continue;
+        s += t[yi * rw + xi]; c++;
+      }
+      p[k] = c ? s / c : 0;
+    }
+    var m = 0;
+    for (k = 1; k < n; k++) if (p[k] > p[m]) m = k;
+    var base = mediana(Array.prototype.slice.call(p));
+    if (p[m] < 0.25 || p[m] - base < 0.15) return null;
+    var tol = Math.round(0.7 * PPMM);            // outro pico forte longe deste: ambíguo
+    for (k = 0; k < n; k++) if (Math.abs(k - m) > tol && p[k] > 0.75 * p[m] && p[k] - base > 0.1) return null;
+    var delta = 0;
+    if (m > 0 && m < n - 1) {
+      var den = p[m - 1] - 2 * p[m] + p[m + 1];
+      if (den < 0) delta = 0.5 * (p[m - 1] - p[m + 1]) / den;
+    }
+    return -J + (m + delta) / PPMM;
+  }
+
+  function mediana(a) {
+    var s = a.slice().sort(function (p, q) { return p - q; });
+    return s.length ? s[s.length >> 1] : 0;
+  }
+
+  function termos(x, y) {
+    var u = (x - 105) / 100, v = (y - 100) / 50;
+    return [1, u, v, u * v];
+  }
+
+  function avaliar(c, x, y) {
+    var t = termos(x, y);
+    return c[0] * t[0] + c[1] * t[1] + c[2] * t[2] + c[3] * t[3];
+  }
+
+  /** Desvio bilinear ajustado às amostras, descartando as que destoam. */
+  function campo(amostras) {
+    var usadas = amostras, coef = null, res = [], it, i, j;
+    for (it = 0; it < 4; it++) {
+      if (usadas.length < 8) return null;
+      var A = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], b = [0, 0, 0, 0];
+      usadas.forEach(function (a) {
+        var tt = termos(a.x, a.y);
+        for (i = 0; i < 4; i++) {
+          b[i] += tt[i] * a.d;
+          for (j = 0; j < 4; j++) A[i][j] += tt[i] * tt[j];
+        }
+      });
+      for (i = 1; i < 4; i++) A[i][i] += 1e-3;
+      coef = resolver(A, b);
+      if (!coef) return null;
+      res = usadas.map(function (a) { return Math.abs(avaliar(coef, a.x, a.y) - a.d); });
+      var lim = Math.max(0.3, 3 * mediana(res));
+      var novas = usadas.filter(function (a, k) { return res[k] <= lim; });
+      if (novas.length === usadas.length) break;
+      usadas = novas;
+    }
+    var rms = Math.sqrt(res.reduce(function (s, r) { return s + r * r; }, 0) / Math.max(res.length, 1));
+    return { coef: coef, n: usadas.length, total: amostras.length, rms: rms };
+  }
+
+  /** Acha as linhas do quadro (bordas, divisória e linha do título) e corrige a régua por elas.
+   *  Corrige o resto de erro dos cantos e a folha um pouco curvada. */
+  function acertoPelasLinhas(t, rw, rh, R, lay) {
+    var x0 = lay.caixa[0], y0 = lay.caixa[1], x1 = lay.caixa[2], y1 = lay.caixa[3];
+    var painel = lay.painel_x, ty = lay.titulo_y1, yMarc = lay.aruco.cantos["3"][1];
+    var vert = [], hor = [], x, y;
+    function porV(linha, ini, fim, passo) {
+      for (y = ini; y <= fim + 1e-9; y += passo) {
+        var d = desvioLinha(t, rw, rh, R, true, linha, y);
+        if (d !== null) vert.push({ x: linha, y: y, d: d });
+      }
+    }
+    function porH(linha, xs) {
+      xs.forEach(function (xx) {
+        var d = desvioLinha(t, rw, rh, R, false, linha, xx);
+        if (d !== null) hor.push({ x: xx, y: linha, d: d });
+      });
+    }
+    porV(x0, y0 + 3, yMarc - 2, 4);              // bordas: param antes dos quadrados de baixo
+    porV(painel, ty + 3, y1 - 3, 5);
+    porV(x1, y0 + 3, yMarc - 2, 4);
+    var largo = [];
+    for (x = x0 + 2; x <= x1 - 2 + 1e-9; x += 8) largo.push(x);
+    porH(y0, largo);
+    porH(y1, largo);
+    // a linha do título tem a frase logo acima: só onde a frase não chega
+    porH(ty, largo.filter(function (xx) { return xx < 49 || xx > 161; }));
+    var fx = campo(vert), fy = campo(hor);
+    function corrigir(xm, ym) {
+      return [xm + (fx ? avaliar(fx.coef, xm, ym) : 0), ym + (fy ? avaliar(fy.coef, xm, ym) : 0)];
+    }
+    var maior = 0;
+    lay.bolhas.forEach(function (b) {
+      var c = corrigir(b.cx, b.cy);
+      maior = Math.max(maior, Math.hypot(c[0] - b.cx, c[1] - b.cy));
+    });
+    return {
+      corrigir: corrigir,
+      info: {
+        verticais: fx ? fx.n + "/" + vert.length : "0/" + vert.length,
+        horizontais: fy ? fy.n + "/" + hor.length : "0/" + hor.length,
+        rms_mm: Math.max(fx ? fx.rms : 0, fy ? fy.rms : 0),
+        maior_mm: maior,
+        completo: !!(fx && fy)
+      }
+    };
+  }
+
+  // ------------------------------------------------------------------ leitura
+
+  function ler(img, lay, opcoes) {
+    opcoes = opcoes || {};
+    var w = img.width, h = img.height, canais = opcoes.canais || 4, d = img.data, i, j;
+    var g = new Uint8Array(w * h);
+    for (i = 0, j = 0; i < w * h; i++, j += canais) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+    var grupos = detectarMarcadores(g, w, h), nIds = Object.keys(grupos).length;
+    var extra = opcoes.qr && opcoes.qr.cantos && opcoes.qr.modulos ? cantosQR(lay, opcoes.qr) : null;
+    if (nIds < (extra ? 2 : 3)) return { ok: false, erro: "cantos", marcadores: Object.keys(grupos).map(Number) };
+    var esc = escolher(grupos, lay, extra);
+    if (!esc || esc.erro_mm > 1.5 + (extra ? 0.4 : 0)) {
+      return { ok: false, erro: "regua", marcadores: Object.keys(grupos).map(Number), erro_mm: esc ? esc.erro_mm : null };
+    }
+    var H = esc.H;
+    // folha endireitada: a região do quadro, a PPMM px por mm (pixel i <-> i / PPMM mm)
+    var R = [10, 50, 200, lay.leitura_y1];
+    var rw = Math.round((R[2] - R[0]) * PPMM), rh = Math.round((R[3] - R[1]) * PPMM);
+    var rgba = new Uint8ClampedArray(rw * rh * 4), mn = new Float32Array(rw * rh);
+    for (var yy = 0; yy < rh; yy++) {
+      for (var xx = 0; xx < rw; xx++) {
+        var p = aplicar(H, R[0] + xx / PPMM, R[1] + yy / PPMM), x = p[0], y = p[1];
+        var o = (yy * rw + xx) * 4, m = 255;
+        if (x < 0 || y < 0 || x > w - 1.001 || y > h - 1.001) {
+          rgba[o] = rgba[o + 1] = rgba[o + 2] = 255; rgba[o + 3] = 255; mn[yy * rw + xx] = 255;
+          continue;
+        }
+        var x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0;
+        var a00 = (y0 * w + x0) * canais, a01 = a00 + canais, a10 = a00 + w * canais, a11 = a10 + canais;
+        for (var c = 0; c < 3; c++) {
+          var val = (d[a00 + c] * (1 - fx) + d[a01 + c] * fx) * (1 - fy) + (d[a10 + c] * (1 - fx) + d[a11 + c] * fx) * fy;
+          rgba[o + c] = val;
+          if (val < m) m = val;
+        }
+        rgba[o + 3] = 255;
+        mn[yy * rw + xx] = m;
+      }
+    }
+    var tinta = mapaTinta(mn, rw, rh);
+    var aj = acertoPelasLinhas(tinta, rw, rh, R, lay);
+    function emPx(xm, ym) {
+      var c = aj.corrigir(xm, ym);
+      return [(c[0] - R[0]) * PPMM, (c[1] - R[1]) * PPMM];
+    }
+    var fracBits = lay.bits.map(function (b) {
+      var r = 0.6 * b.lado / 2 * PPMM, c = emPx(b.x + b.lado / 2, b.y + b.lado / 2);
+      return fracao(tinta, rw, rh, c[0], c[1], r, r);
+    });
+    var bits = fracBits.map(function (f) { return f > 0.5 ? 1 : 0; });
+    // cada quadradinho tem de estar claramente cheio ou claramente vazio
+    var bitsFirmes = fracBits.every(function (f) { return f < 0.3 || f > 0.7; });
+    var nq = lay.n_questoes, na = lay.n_alternativas, notas = [], centros = [];
+    for (i = 0; i < nq; i++) { notas.push([]); centros.push([]); for (j = 0; j < na; j++) { notas[i].push(0); centros[i].push(null); } }
+    lay.bolhas.forEach(function (b) {
+      var c = emPx(b.cx, b.cy);
+      centros[b.q - 1][b.alt] = [c[0], c[1], b.l / 2 * PPMM, b.a / 2 * PPMM];
+      notas[b.q - 1][b.alt] = fracao(tinta, rw, rh, c[0], c[1], INTERIOR * b.l / 2 * PPMM, INTERIOR * b.a / 2 * PPMM);
+    });
+    var dec = notas.map(decidir);
+    return {
+      ok: true,
+      versao_bits: bitsFirmes ? versaoDosBits(bits) : null,
+      bits_firmes: bitsFirmes,
+      bits: bits,
+      ajuste: aj.info,
+      centros: centros,
+      descartado: esc.descartado != null ? esc.descartado : null,
+      marcadores: esc.ids,
+      erro_mm: esc.erro_mm,
+      com_qr: !!extra,
+      notas: notas,
+      respostas: dec.map(function (x) { return x[0] === null ? null : LETRAS[x[0]]; }),
+      situacoes: dec.map(function (x) { return x[1]; }),
+      imagem: { data: rgba, width: rw, height: rh, origem_mm: [R[0], R[1]], ppmm: PPMM },
+      H: H
+    };
+  }
+
+  return {
+    ler: ler, decidir: decidir, versaoDosBits: versaoDosBits, homografia: homografia, aplicar: aplicar,
+    limiares: { VAZIA_MAX: VAZIA_MAX, MARCADA_MIN: MARCADA_MIN }
+  };
+});
+</script>
+<script>
+var DADOS = {"codigo":"HERM-2026-2-FINAL","titulo":"Prova Final","data":"03/12/2026","disciplina":"Hermenêutica Jurídica","professor":"Vitor Medrado","valor_total":40,"pontos":[2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0,2.0],"temas":["Dworkin: regras e princípios (22/10)","Dworkin: regras e princípios (22/10)","Seminário 9: Travessoni, verbete Pós-positivismo jurídico (29/10)","Seminário 9: Travessoni, verbete Pós-positivismo jurídico (29/10)","Dworkin: o direito como integridade (05/11)","Dworkin: o direito como integridade (05/11)","Seminário 10: Porto Macedo, Integridade no direito e os protocolos de Hércules (09/11)","Seminário 10: Porto Macedo (09/11)","Alexy: o não positivismo (12/11)","Alexy: o não positivismo e a fórmula de Radbruch (12/11)","Alexy: princípios e ponderação (16/11)","Alexy: proporcionalidade e ponderação (16/11)","Seminário 11: Travessoni, O que significa a injustiça extrema não é direito? (19/11)","Seminário 11: Travessoni (19/11)","Crítica à ponderação: o caso Ellwanger (23/11)","Crítica à ponderação: o voto de Marco Aurélio no caso Ellwanger (23/11)","Seminário 12: Streck, discricionariedade em Dworkin e Alexy (26/11)","Seminário 12: Streck (26/11)","Seminário 13: Streck, O (pós-)positivismo e os propalados modelos de juiz (30/11)","Seminário 13: Streck, positivismos, literalidade e discricionariedade (30/11)"],"n_questoes":20,"n_alternativas":4,"versoes":{"1":{"gabarito":["a","d","d","d","a","c","d","c","d","d","a","a","d","b","a","a","c","a","a","d"],"ordem":[14,5,12,10,9,8,15,13,18,0,6,3,7,2,16,11,1,17,19,4]},"2":{"gabarito":["c","b","c","d","c","b","a","a","a","a","d","d","b","c","a","d","b","a","b","a"],"ordem":[8,17,11,0,10,4,6,7,1,14,16,3,19,15,18,9,13,12,2,5]},"3":{"gabarito":["b","d","c","d","d","b","d","c","b","b","c","a","c","b","a","b","d","b","a","a"],"ordem":[14,8,1,4,12,17,15,16,13,7,9,11,18,3,10,19,0,6,2,5]},"4":{"gabarito":["d","a","c","d","a","c","d","b","c","d","c","a","b","b","b","b","c","d","d","d"],"ordem":[16,9,10,14,11,2,0,18,8,12,1,4,17,3,7,13,19,5,15,6]},"5":{"gabarito":["b","d","d","d","a","a","a","c","b","c","b","b","b","d","b","d","c","b","c","c"],"ordem":[3,14,8,11,19,13,5,12,2,16,18,6,15,0,4,7,9,17,10,1]},"6":{"gabarito":["b","a","d","b","d","c","d","a","b","d","a","c","c","d","c","d","b","d","b","c"],"ordem":[13,11,5,10,4,9,8,7,17,0,18,15,19,1,12,2,16,14,3,6]},"7":{"gabarito":["b","a","d","a","a","d","a","d","a","a","d","b","b","c","b","b","a","c","b","d"],"ordem":[14,5,12,15,9,16,3,2,7,1,0,6,17,8,10,11,13,18,4,19]},"8":{"gabarito":["c","c","d","b","c","d","a","b","a","a","d","d","c","d","b","d","c","d","c","b"],"ordem":[7,14,15,8,4,1,13,16,19,2,11,10,17,6,5,3,9,0,12,18]},"9":{"gabarito":["a","c","a","d","d","b","d","b","b","b","c","c","a","d","a","a","d","d","c","a"],"ordem":[11,9,12,2,16,6,14,15,13,18,19,7,10,17,8,1,0,4,5,3]},"10":{"gabarito":["c","b","c","d","c","a","b","d","a","a","b","c","b","a","c","c","c","d","c","d"],"ordem":[17,9,13,14,4,6,11,1,8,12,15,19,3,5,7,18,2,16,10,0]},"11":{"gabarito":["b","b","c","a","d","a","d","a","b","a","c","a","d","d","b","d","d","b","c","c"],"ordem":[12,2,10,15,16,11,9,19,6,13,17,14,1,5,3,0,7,18,4,8]},"12":{"gabarito":["a","a","b","a","c","b","a","c","b","c","b","c","c","c","d","c","d","d","a","d"],"ordem":[5,19,17,18,3,8,13,6,12,16,9,2,1,10,7,11,14,0,15,4]},"13":{"gabarito":["d","b","a","b","d","c","c","a","c","d","d","c","d","c","b","b","a","b","a","a"],"ordem":[18,4,12,13,6,14,7,8,2,0,9,1,16,10,5,11,3,15,17,19]},"14":{"gabarito":["b","b","c","d","d","c","b","d","a","b","d","d","d","c","d","b","c","a","a","d"],"ordem":[8,4,1,17,15,9,16,11,2,10,12,3,0,5,13,6,18,19,14,7]},"15":{"gabarito":["d","d","a","a","c","c","a","b","b","a","c","d","c","a","d","a","a","d","d","a"],"ordem":[2,14,5,4,10,17,15,11,8,7,13,0,1,18,19,3,9,12,6,16]},"16":{"gabarito":["b","a","b","c","d","d","a","d","a","d","d","c","b","b","b","d","c","c","c","c"],"ordem":[6,15,8,3,5,9,12,13,4,0,18,14,7,11,17,2,10,19,1,16]},"17":{"gabarito":["c","c","c","d","a","b","d","c","d","d","d","a","d","c","a","c","d","d","c","c"],"ordem":[2,8,12,4,19,9,10,3,7,13,18,17,0,6,14,5,16,15,1,11]},"18":{"gabarito":["b","b","c","c","d","c","c","c","d","d","a","c","c","a","b","b","d","b","a","d"],"ordem":[6,1,17,19,9,11,3,5,18,4,10,13,12,2,14,7,8,16,15,0]},"19":{"gabarito":["c","c","a","c","b","b","b","d","d","a","a","d","b","d","d","c","d","d","b","c"],"ordem":[2,6,12,16,8,3,10,9,4,1,5,7,14,13,15,17,0,19,11,18]},"20":{"gabarito":["b","c","a","b","d","d","a","d","d","a","b","d","b","a","a","d","c","d","a","d"],"ordem":[18,19,1,5,8,7,2,13,0,12,4,9,10,15,11,6,3,16,17,14]},"21":{"gabarito":["d","b","d","a","c","b","d","c","c","a","b","d","b","c","c","a","c","b","b","b"],"ordem":[13,9,3,10,15,2,0,8,11,1,6,5,18,14,17,19,16,12,7,4]},"22":{"gabarito":["d","d","d","b","d","d","b","b","d","c","c","a","c","b","b","c","b","d","c","d"],"ordem":[19,5,17,9,0,16,13,11,1,2,8,10,7,4,12,15,14,3,6,18]},"23":{"gabarito":["d","d","d","d","b","b","c","d","d","a","c","d","b","d","a","a","d","d","c","a"],"ordem":[5,0,2,17,16,10,18,14,12,4,19,1,9,7,15,11,8,3,6,13]},"24":{"gabarito":["b","b","a","a","d","c","b","a","b","d","b","a","c","c","c","d","c","d","a","d"],"ordem":[10,18,19,9,3,7,6,4,11,14,2,5,17,15,16,0,8,13,12,1]},"25":{"gabarito":["b","c","d","d","c","c","b","c","d","d","c","c","d","b","d","c","b","c","a","b"],"ordem":[4,18,5,3,15,13,7,11,19,6,10,14,0,2,8,16,12,9,1,17]},"26":{"gabarito":["b","d","a","d","a","d","d","a","a","c","a","d","a","d","b","a","c","a","a","b"],"ordem":[11,2,12,17,14,10,6,4,7,1,13,15,16,0,8,5,18,9,3,19]},"27":{"gabarito":["c","c","d","c","a","c","a","b","c","b","a","d","a","b","d","d","c","d","a","b"],"ordem":[14,16,2,19,1,3,8,17,4,15,11,18,10,5,7,0,13,6,12,9]},"28":{"gabarito":["b","c","b","d","a","d","d","d","d","a","d","d","a","c","d","c","c","b","a","c"],"ordem":[9,4,5,19,13,0,17,15,16,2,14,8,18,7,11,1,3,10,6,12]},"29":{"gabarito":["b","d","d","b","b","d","b","c","b","a","c","a","c","d","c","a","d","a","b","a"],"ordem":[18,10,13,11,9,7,4,1,5,17,6,15,14,0,2,19,8,3,12,16]},"30":{"gabarito":["d","a","c","d","c","a","a","c","d","a","c","d","d","d","d","d","a","c","d","d"],"ordem":[9,10,6,11,3,17,12,16,13,14,5,2,18,1,7,19,15,8,4,0]},"31":{"gabarito":["c","b","b","d","c","b","c","b","d","a","a","b","a","b","b","a","a","d","c","b"],"ordem":[18,5,6,9,10,7,17,13,0,1,19,15,8,3,16,12,11,14,2,4]},"32":{"gabarito":["a","d","d","d","a","d","d","d","d","a","d","d","b","b","a","c","b","d","d","c"],"ordem":[8,3,4,19,17,9,5,0,2,7,12,1,18,10,16,6,13,14,11,15]},"33":{"gabarito":["b","c","b","c","b","b","c","b","a","a","c","a","b","c","c","c","d","a","b","d"],"ordem":[8,18,6,15,7,4,2,19,17,14,9,1,10,13,12,11,3,16,5,0]},"34":{"gabarito":["b","a","a","b","b","c","d","b","a","d","c","b","b","b","c","b","d","c","c","d"],"ordem":[10,4,18,3,11,16,9,12,8,15,17,7,19,1,14,5,0,2,13,6]},"35":{"gabarito":["b","a","d","d","c","d","a","b","b","b","a","c","a","a","b","d","b","d","d","d"],"ordem":[2,3,19,8,6,11,7,17,13,1,18,15,9,14,10,12,4,16,5,0]},"36":{"gabarito":["d","c","b","c","a","d","a","b","c","b","b","d","b","c","c","d","a","c","a","a"],"ordem":[19,5,8,10,12,17,15,16,14,3,9,0,6,13,7,2,11,4,18,1]},"37":{"gabarito":["a","b","d","c","c","d","d","a","d","d","a","d","b","b","c","d","d","b","c","c"],"ordem":[1,3,2,14,18,17,10,9,15,0,7,6,13,19,16,8,11,5,12,4]},"38":{"gabarito":["d","b","c","b","a","d","d","c","d","d","b","b","d","d","a","c","a","a","a","d"],"ordem":[0,5,4,7,6,16,1,2,13,9,8,18,12,19,15,10,3,11,14,17]},"39":{"gabarito":["a","d","d","d","d","c","a","d","a","b","a","c","d","c","d","a","d","b","a","b"],"ordem":[14,12,8,10,1,19,3,0,9,7,18,6,5,13,17,15,11,4,2,16]},"40":{"gabarito":["a","c","d","b","a","c","c","b","b","d","d","d","a","d","a","c","a","c","c","d"],"ordem":[19,6,1,12,17,7,14,16,11,0,9,10,2,5,3,15,13,18,4,8]}},"layout":{"n_questoes":20,"n_alternativas":4,"aruco":{"dicionario":"DICT_4X4_250","lado":10.0,"cantos":{"0":[8.0,16.0],"1":[192.0,16.0],"2":[192.0,128.9],"3":[8.0,128.9]}},"caixa":[20.0,59.0,190.0,138.9],"titulo_y1":68.0,"painel_x":78.0,"qr":[32.0,72.0,34.0],"bits":[{"i":0,"x":30.6,"y":109.0,"lado":3.2},{"i":1,"x":34.8,"y":109.0,"lado":3.2},{"i":2,"x":39.0,"y":109.0,"lado":3.2},{"i":3,"x":43.2,"y":109.0,"lado":3.2},{"i":4,"x":47.4,"y":109.0,"lado":3.2},{"i":5,"x":51.6,"y":109.0,"lado":3.2},{"i":6,"x":55.8,"y":109.0,"lado":3.2},{"i":7,"x":60.0,"y":109.0,"lado":3.2},{"i":8,"x":64.2,"y":109.0,"lado":3.2}],"bolhas":[{"q":1,"alt":0,"cx":101.75,"cy":78.5,"l":5.6,"a":3.8},{"q":1,"alt":1,"cx":109.25,"cy":78.5,"l":5.6,"a":3.8},{"q":1,"alt":2,"cx":116.75,"cy":78.5,"l":5.6,"a":3.8},{"q":1,"alt":3,"cx":124.25,"cy":78.5,"l":5.6,"a":3.8},{"q":2,"alt":0,"cx":101.75,"cy":84.1,"l":5.6,"a":3.8},{"q":2,"alt":1,"cx":109.25,"cy":84.1,"l":5.6,"a":3.8},{"q":2,"alt":2,"cx":116.75,"cy":84.1,"l":5.6,"a":3.8},{"q":2,"alt":3,"cx":124.25,"cy":84.1,"l":5.6,"a":3.8},{"q":3,"alt":0,"cx":101.75,"cy":89.7,"l":5.6,"a":3.8},{"q":3,"alt":1,"cx":109.25,"cy":89.7,"l":5.6,"a":3.8},{"q":3,"alt":2,"cx":116.75,"cy":89.7,"l":5.6,"a":3.8},{"q":3,"alt":3,"cx":124.25,"cy":89.7,"l":5.6,"a":3.8},{"q":4,"alt":0,"cx":101.75,"cy":95.3,"l":5.6,"a":3.8},{"q":4,"alt":1,"cx":109.25,"cy":95.3,"l":5.6,"a":3.8},{"q":4,"alt":2,"cx":116.75,"cy":95.3,"l":5.6,"a":3.8},{"q":4,"alt":3,"cx":124.25,"cy":95.3,"l":5.6,"a":3.8},{"q":5,"alt":0,"cx":101.75,"cy":100.9,"l":5.6,"a":3.8},{"q":5,"alt":1,"cx":109.25,"cy":100.9,"l":5.6,"a":3.8},{"q":5,"alt":2,"cx":116.75,"cy":100.9,"l":5.6,"a":3.8},{"q":5,"alt":3,"cx":124.25,"cy":100.9,"l":5.6,"a":3.8},{"q":6,"alt":0,"cx":101.75,"cy":106.5,"l":5.6,"a":3.8},{"q":6,"alt":1,"cx":109.25,"cy":106.5,"l":5.6,"a":3.8},{"q":6,"alt":2,"cx":116.75,"cy":106.5,"l":5.6,"a":3.8},{"q":6,"alt":3,"cx":124.25,"cy":106.5,"l":5.6,"a":3.8},{"q":7,"alt":0,"cx":101.75,"cy":112.1,"l":5.6,"a":3.8},{"q":7,"alt":1,"cx":109.25,"cy":112.1,"l":5.6,"a":3.8},{"q":7,"alt":2,"cx":116.75,"cy":112.1,"l":5.6,"a":3.8},{"q":7,"alt":3,"cx":124.25,"cy":112.1,"l":5.6,"a":3.8},{"q":8,"alt":0,"cx":101.75,"cy":117.7,"l":5.6,"a":3.8},{"q":8,"alt":1,"cx":109.25,"cy":117.7,"l":5.6,"a":3.8},{"q":8,"alt":2,"cx":116.75,"cy":117.7,"l":5.6,"a":3.8},{"q":8,"alt":3,"cx":124.25,"cy":117.7,"l":5.6,"a":3.8},{"q":9,"alt":0,"cx":101.75,"cy":123.3,"l":5.6,"a":3.8},{"q":9,"alt":1,"cx":109.25,"cy":123.3,"l":5.6,"a":3.8},{"q":9,"alt":2,"cx":116.75,"cy":123.3,"l":5.6,"a":3.8},{"q":9,"alt":3,"cx":124.25,"cy":123.3,"l":5.6,"a":3.8},{"q":10,"alt":0,"cx":101.75,"cy":128.9,"l":5.6,"a":3.8},{"q":10,"alt":1,"cx":109.25,"cy":128.9,"l":5.6,"a":3.8},{"q":10,"alt":2,"cx":116.75,"cy":128.9,"l":5.6,"a":3.8},{"q":10,"alt":3,"cx":124.25,"cy":128.9,"l":5.6,"a":3.8},{"q":11,"alt":0,"cx":154.75,"cy":78.5,"l":5.6,"a":3.8},{"q":11,"alt":1,"cx":162.25,"cy":78.5,"l":5.6,"a":3.8},{"q":11,"alt":2,"cx":169.75,"cy":78.5,"l":5.6,"a":3.8},{"q":11,"alt":3,"cx":177.25,"cy":78.5,"l":5.6,"a":3.8},{"q":12,"alt":0,"cx":154.75,"cy":84.1,"l":5.6,"a":3.8},{"q":12,"alt":1,"cx":162.25,"cy":84.1,"l":5.6,"a":3.8},{"q":12,"alt":2,"cx":169.75,"cy":84.1,"l":5.6,"a":3.8},{"q":12,"alt":3,"cx":177.25,"cy":84.1,"l":5.6,"a":3.8},{"q":13,"alt":0,"cx":154.75,"cy":89.7,"l":5.6,"a":3.8},{"q":13,"alt":1,"cx":162.25,"cy":89.7,"l":5.6,"a":3.8},{"q":13,"alt":2,"cx":169.75,"cy":89.7,"l":5.6,"a":3.8},{"q":13,"alt":3,"cx":177.25,"cy":89.7,"l":5.6,"a":3.8},{"q":14,"alt":0,"cx":154.75,"cy":95.3,"l":5.6,"a":3.8},{"q":14,"alt":1,"cx":162.25,"cy":95.3,"l":5.6,"a":3.8},{"q":14,"alt":2,"cx":169.75,"cy":95.3,"l":5.6,"a":3.8},{"q":14,"alt":3,"cx":177.25,"cy":95.3,"l":5.6,"a":3.8},{"q":15,"alt":0,"cx":154.75,"cy":100.9,"l":5.6,"a":3.8},{"q":15,"alt":1,"cx":162.25,"cy":100.9,"l":5.6,"a":3.8},{"q":15,"alt":2,"cx":169.75,"cy":100.9,"l":5.6,"a":3.8},{"q":15,"alt":3,"cx":177.25,"cy":100.9,"l":5.6,"a":3.8},{"q":16,"alt":0,"cx":154.75,"cy":106.5,"l":5.6,"a":3.8},{"q":16,"alt":1,"cx":162.25,"cy":106.5,"l":5.6,"a":3.8},{"q":16,"alt":2,"cx":169.75,"cy":106.5,"l":5.6,"a":3.8},{"q":16,"alt":3,"cx":177.25,"cy":106.5,"l":5.6,"a":3.8},{"q":17,"alt":0,"cx":154.75,"cy":112.1,"l":5.6,"a":3.8},{"q":17,"alt":1,"cx":162.25,"cy":112.1,"l":5.6,"a":3.8},{"q":17,"alt":2,"cx":169.75,"cy":112.1,"l":5.6,"a":3.8},{"q":17,"alt":3,"cx":177.25,"cy":112.1,"l":5.6,"a":3.8},{"q":18,"alt":0,"cx":154.75,"cy":117.7,"l":5.6,"a":3.8},{"q":18,"alt":1,"cx":162.25,"cy":117.7,"l":5.6,"a":3.8},{"q":18,"alt":2,"cx":169.75,"cy":117.7,"l":5.6,"a":3.8},{"q":18,"alt":3,"cx":177.25,"cy":117.7,"l":5.6,"a":3.8},{"q":19,"alt":0,"cx":154.75,"cy":123.3,"l":5.6,"a":3.8},{"q":19,"alt":1,"cx":162.25,"cy":123.3,"l":5.6,"a":3.8},{"q":19,"alt":2,"cx":169.75,"cy":123.3,"l":5.6,"a":3.8},{"q":19,"alt":3,"cx":177.25,"cy":123.3,"l":5.6,"a":3.8},{"q":20,"alt":0,"cx":154.75,"cy":128.9,"l":5.6,"a":3.8},{"q":20,"alt":1,"cx":162.25,"cy":128.9,"l":5.6,"a":3.8},{"q":20,"alt":2,"cx":169.75,"cy":128.9,"l":5.6,"a":3.8},{"q":20,"alt":3,"cx":177.25,"cy":128.9,"l":5.6,"a":3.8}],"leitura_y1":140.9},"ensaio":""};
+(function () {
+  "use strict";
+  var D = DADOS, LAY = D.layout, LETRAS = "abcdefgh";
+  function $(id) { return document.getElementById(id); }
+  $("sub").textContent = D.disciplina + " · " + D.titulo + " · " + D.data;
+  $("rodape").textContent = D.disciplina + (D.professor ? " · Prof. " + D.professor : "");
+  document.title = "Confira sua prova · " + D.disciplina;
+  if (D.ensaio) { $("ensaio").textContent = D.ensaio; $("ensaio").hidden = false; }
+  var nVersoes = Object.keys(D.versoes).length;
+
+  var MSG = {
+    cantos: "Não achei os quadradinhos pretos dos cantos do quadro de respostas. Fotografe a folha inteira, de cima, sem cortar os cantos, e tente de novo.",
+    regua: "A folha saiu torta ou dobrada demais na foto. Ponha a folha bem plana sobre a mesa, fotografe de cima e tente de novo.",
+    versao: "Não consegui ler o número da versão com segurança. Tente outra foto, com mais luz, ou digite a versão na opção mais abaixo.",
+    formato: "Não consegui abrir esta imagem. Tire a foto com a câmera do celular ou escolha um arquivo JPG ou PNG.",
+    outra: "Esta folha é de outra prova. Esta página confere só a " + D.titulo + " de " + D.data + ".",
+    teste: "Esta é uma folha de teste do sistema de provas, não uma prova de aluno.",
+    divergente: "O número da versão lido no QR e o lido na faixa de quadradinhos não bateram. Tente outra foto."
+  };
+
+  function estado(texto, tipo) {
+    var e = $("estado");
+    e.textContent = "";
+    if (!texto) return;
+    var p = document.createElement("p");
+    p.className = "aviso " + (tipo || "info");
+    p.textContent = texto;
+    e.appendChild(p);
+  }
+
+  function fmt(x) { return Number(x).toLocaleString("pt-BR", { maximumFractionDigits: 2 }); }
+  function pausa(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+
+  function imagemDe(arquivo) {
+    return new Promise(function (ok, falha) {
+      var url = URL.createObjectURL(arquivo), img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+        var w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext("2d", { willReadFrequently: true });
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        try { ok(ctx.getImageData(0, 0, w, h)); } catch (e) { falha(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); falha(new Error("formato")); };
+      img.src = url;
+    });
+  }
+
+  function interpretarQR(t) {
+    var m = /^SP1\|([A-Za-z0-9-]+)\|(\d+)$/.exec(t || "");
+    return m ? { codigo: m[1], versao: parseInt(m[2], 10) } : null;
+  }
+
+  // QR recortado da folha já endireitada: pequeno e reto, lê rápido
+  function qrNaFolha(r) {
+    if (typeof jsQR !== "function") return null;
+    var im = r.imagem, k = im.ppmm, ox = im.origem_mm[0], oy = im.origem_mm[1], q = LAY.qr, m = 4;
+    var x0 = Math.max(0, Math.round((q[0] - m - ox) * k)), y0 = Math.max(0, Math.round((q[1] - m - oy) * k));
+    var x1 = Math.min(im.width, Math.round((q[0] + q[2] + m - ox) * k));
+    var y1 = Math.min(im.height, Math.round((q[1] + q[2] + m - oy) * k));
+    var w = x1 - x0, h = y1 - y0;
+    if (w <= 0 || h <= 0) return null;
+    var dados = new Uint8ClampedArray(w * h * 4);
+    for (var y = 0; y < h; y++) {
+      dados.set(im.data.subarray(((y0 + y) * im.width + x0) * 4, ((y0 + y) * im.width + x1) * 4), y * w * 4);
+    }
+    try {
+      var res = jsQR(dados, w, h, { inversionAttempts: "dontInvert" });
+      return res ? interpretarQR(res.data) : null;
+    } catch (e) { return null; }
+  }
+
+  // folha com canto cortado: os cantos do QR completam a régua
+  function qrNaFoto(img) {
+    if (typeof jsQR !== "function") return null;
+    try {
+      var q = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+      if (!q) return null;
+      var c = q.location;
+      return {
+        cantos: [[c.topLeftCorner.x, c.topLeftCorner.y], [c.topRightCorner.x, c.topRightCorner.y],
+                 [c.bottomRightCorner.x, c.bottomRightCorner.y], [c.bottomLeftCorner.x, c.bottomLeftCorner.y]],
+        modulos: 17 + 4 * q.version
+      };
+    } catch (e) { return null; }
+  }
+
+  function avaliar(r, versao) {
+    var v = D.versoes[versao], linhas = [], acertos = 0, nota = 0, duvidas = 0, multiplas = 0;
+    for (var i = 0; i < D.n_questoes; i++) {
+      var sit = r.situacoes[i], resp = r.respostas[i], certa = v.gabarito[i], res;
+      if (sit === "ok") {
+        if (resp === certa) { res = "certo"; acertos++; nota += D.pontos[i]; } else res = "errado";
+      } else if (sit === "branco") res = "branco";
+      else if (sit === "multipla") { res = "multipla"; multiplas++; }
+      else { res = "duvida"; duvidas++; }
+      linhas.push({ i: i, sit: sit, resp: resp, certa: certa, res: res, tema: D.temas[v.ordem[i]] || "" });
+    }
+    return { linhas: linhas, acertos: acertos, nota: nota, duvidas: duvidas, multiplas: multiplas };
+  }
+
+  function desenhar(r, linhas) {
+    var im = r.imagem, k = im.ppmm, ox = im.origem_mm[0], oy = im.origem_mm[1], cx = LAY.caixa;
+    var x0 = Math.max(0, Math.round((cx[0] - 1 - ox) * k)), y0 = Math.max(0, Math.round((cx[1] - 3 - oy) * k));
+    var x1 = Math.min(im.width, Math.round((cx[2] + 1 - ox) * k)), y1 = Math.min(im.height, Math.round((cx[3] + 1.5 - oy) * k));
+    var w = x1 - x0, h = y1 - y0, cv = $("folha");
+    cv.width = w; cv.height = h;
+    var ctx = cv.getContext("2d"), id = ctx.createImageData(w, h);
+    for (var y = 0; y < h; y++) {
+      id.data.set(im.data.subarray(((y0 + y) * im.width + x0) * 4, ((y0 + y) * im.width + x1) * 4), y * w * 4);
+    }
+    ctx.putImageData(id, 0, 0);
+    var COR = { certo: "#1d7438", errado: "#c62828", duvida: "#e08a00" };
+    linhas.forEach(function (l) {
+      for (var a = 0; a < D.n_alternativas; a++) {
+        var c = r.centros[l.i][a], letra = LETRAS[a], cor = null, larg = 4, tracejado = false;
+        if ((l.res === "duvida" || l.res === "multipla") && r.notas[l.i][a] > LeitorProva.limiares.VAZIA_MAX) cor = COR.duvida;
+        else if (l.sit === "ok" && l.resp === letra) cor = l.res === "certo" ? COR.certo : COR.errado;
+        else if (letra === l.certa) { cor = COR.certo; larg = 2.5; tracejado = true; }
+        if (!cor) continue;
+        var rx = c[2] + 4, ry = c[3] + 4;
+        ctx.strokeStyle = cor;
+        ctx.lineWidth = larg;
+        ctx.setLineDash(tracejado ? [6, 4] : []);
+        ctx.strokeRect(c[0] - x0 - rx, c[1] - y0 - ry, 2 * rx, 2 * ry);
+      }
+    });
+    ctx.setLineDash([]);
+  }
+
+  function tabela(linhas) {
+    var tb = $("r-tabela");
+    tb.textContent = "";
+    var ROT = {
+      certo: ["Certa", "res-certo"], errado: ["Errada", "res-errado"], branco: ["Em branco", "res-neutro"],
+      multipla: ["Mais de uma marca", "res-duvida"], duvida: ["Confira na folha", "res-duvida"]
+    };
+    linhas.forEach(function (l) {
+      var tr = document.createElement("tr");
+      var q = document.createElement("td");
+      q.className = "q";
+      q.textContent = "Q." + (l.i + 1);
+      if (l.tema) {
+        var s = document.createElement("span");
+        s.className = "tema";
+        s.textContent = l.tema;
+        q.appendChild(s);
+      }
+      tr.appendChild(q);
+      var marcou = l.sit === "ok" ? l.resp : l.res === "branco" ? "nenhuma" : l.res === "multipla" ? "mais de uma" : (l.resp || "") + "?";
+      [[marcou, "letra"], [l.certa, "letra"], ROT[l.res]].forEach(function (par) {
+        var td = document.createElement("td");
+        td.textContent = par[0];
+        td.className = par[1];
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  }
+
+  function mostrar(r, versao, qrLido) {
+    var a = avaliar(r, versao);
+    $("r-versao").textContent = (versao < 10 ? "0" : "") + versao;
+    $("r-acertos").textContent = a.acertos + " de " + D.n_questoes;
+    $("r-nota").textContent = fmt(a.nota) + " de " + fmt(D.valor_total);
+    $("r-confira").textContent = "Confira se a versão é a mesma impressa na sua folha, abaixo do QR." +
+      (qrLido ? "" : " (O QR não pôde ser lido nesta foto; a versão veio da faixa de quadradinhos.)");
+    var av = $("r-avisos");
+    av.textContent = "";
+    function aviso(t) {
+      var p = document.createElement("p");
+      p.className = "aviso info";
+      p.textContent = t;
+      av.appendChild(p);
+    }
+    var pend = a.duvidas + a.multiplas;
+    if (pend) {
+      aviso(pend === 1 ? "1 questão ficou em laranja (mais de uma marca ou marca fraca): confira na sua folha. Ela não entra na nota pela foto."
+                       : pend + " questões ficaram em laranja (mais de uma marca ou marca fraca): confira na sua folha. Elas não entram na nota pela foto.");
+    }
+    if (!r.ajuste || !r.ajuste.completo) aviso("A foto ficou pouco nítida em parte do quadro. Se alguma marca parecer lida errado, tente outra foto.");
+    desenhar(r, a.linhas);
+    tabela(a.linhas);
+    $("resultado").hidden = false;
+    $("resultado").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function processar(arquivo) {
+    $("resultado").hidden = true;
+    estado("Lendo a folha...", "info");
+    return pausa(30).then(function () { return imagemDe(arquivo); }).then(function (img) {
+      return pausa(0).then(function () {
+        var r = LeitorProva.ler(img, LAY);
+        if (!r.ok && r.erro === "cantos" && (r.marcadores || []).length >= 2) {
+          var q = qrNaFoto(img);
+          if (q) r = LeitorProva.ler(img, LAY, { qr: q });
+        }
+        if (!r.ok) { estado(MSG[r.erro] || MSG.regua, "erro"); return r; }
+        var qr = qrNaFolha(r), versao = r.versao_bits;
+        if (qr) {
+          if (qr.codigo !== D.codigo) {
+            estado(qr.codigo.indexOf("TESTE-") === 0 ? MSG.teste : MSG.outra, "erro");
+            return r;
+          }
+          if (versao && versao !== qr.versao) { estado(MSG.divergente, "erro"); return r; }
+          versao = qr.versao;
+        }
+        if (!versao || !D.versoes[versao]) { estado(MSG.versao, "erro"); return r; }
+        estado("");
+        mostrar(r, versao, !!qr);
+        r.versao = versao;
+        return r;
+      });
+    }).catch(function () { estado(MSG.formato, "erro"); });
+  }
+  window.conferirArquivo = processar;
+
+  $("foto").addEventListener("change", function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (f) processar(f);
+    ev.target.value = "";
+  });
+  $("outra").addEventListener("click", function () { $("foto").click(); });
+
+  $("form-manual").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var bruto = $("v-manual").value.trim(), v = parseInt(bruto, 10), alvo = $("gab-manual");
+    alvo.textContent = "";
+    if (!D.versoes[v]) {
+      var p = document.createElement("p");
+      p.className = "aviso erro";
+      p.textContent = bruto ? "Não há versão " + bruto + " nesta prova (são de 1 a " + nVersoes + ")." : "Digite o número da versão.";
+      alvo.appendChild(p);
+      return;
+    }
+    var g = document.createElement("div");
+    g.className = "gab";
+    D.versoes[v].gabarito.forEach(function (x, i) {
+      var c = document.createElement("div"), n = document.createElement("div"), b = document.createElement("b");
+      n.className = "rot";
+      n.textContent = "Q." + (i + 1);
+      b.textContent = x;
+      c.appendChild(n);
+      c.appendChild(b);
+      g.appendChild(c);
+    });
+    alvo.appendChild(g);
+  });
+})();
+</script>
+</body>
+</html>
